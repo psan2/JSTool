@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import AncestorModal from "./components/AncestorModal";
 import BulkEditModal from "./components/BulkEditModal";
 import Controls from "./components/Controls";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import FamilyTree from "./components/FamilyTree";
 import FamilyTreeGraph from "./components/FamilyTreeGraph";
 import Header from "./components/Header";
 import ImportExportModal from "./components/ImportExportModal";
@@ -10,7 +11,11 @@ import NotificationContainer from "./components/NotificationContainer";
 import { useFamilyTreeStorage } from "./hooks/useFamilyTreeStorage";
 import { useNotification } from "./hooks/useNotification";
 import { useAncestorHandlers } from "./hooks/useAncestorHandlers";
+import { useCitizenshipCalculation } from "./hooks/useCitizenshipCalculation";
 import { Ancestor } from "./types";
+import { CitizenshipRuleSet } from "./types/citizenship";
+import ukRulesJson from "./data/citizenship-rules/uk.json";
+import italyRulesJson from "./data/citizenship-rules/italy.json";
 
 function App() {
   const storage = useFamilyTreeStorage();
@@ -19,6 +24,20 @@ function App() {
 
   const [isImportExportModalOpen, setIsImportExportModalOpen] = useState(false);
   const [isBulkEditModalOpen, setIsBulkEditModalOpen] = useState(false);
+  const [viewMode, setViewMode] = useState<"graph" | "list">("graph");
+
+  // Load citizenship rules
+  const ruleCache = useMemo(() => {
+    const cache = new Map<string, CitizenshipRuleSet>();
+    const ukRules = ukRulesJson as CitizenshipRuleSet;
+    const italyRules = italyRulesJson as CitizenshipRuleSet;
+    cache.set(ukRules.country, ukRules);
+    cache.set(italyRules.country, italyRules);
+    return cache;
+  }, []);
+
+  // Calculate citizenships for all ancestors
+  const { analysis } = useCitizenshipCalculation(storage.ancestors, ruleCache);
 
   // Handle any storage errors
   if (storage.error) {
@@ -103,13 +122,43 @@ function App() {
           onClearAll={handleClearAll}
         />
 
-        <FamilyTreeGraph
-          ancestors={storage.ancestors}
-          onEditAncestor={ancestorHandlers.handleEditAncestor}
-          onDeleteAncestor={ancestorHandlers.handleDeleteAncestor}
-          onAddParent={ancestorHandlers.handleAddParent}
-          onAddChild={ancestorHandlers.handleAddChild}
-        />
+        {/* View Toggle */}
+        <div style={{
+          display: 'flex',
+          justifyContent: 'center',
+          gap: '10px',
+          marginBottom: '20px'
+        }}>
+          <button
+            className={`btn ${viewMode === 'graph' ? 'btn-primary' : 'btn-secondary'}`}
+            onClick={() => setViewMode('graph')}
+          >
+            📊 Graph View
+          </button>
+          <button
+            className={`btn ${viewMode === 'list' ? 'btn-primary' : 'btn-secondary'}`}
+            onClick={() => setViewMode('list')}
+          >
+            📋 List View (with Citizenship)
+          </button>
+        </div>
+
+        {viewMode === 'graph' ? (
+          <FamilyTreeGraph
+            ancestors={storage.ancestors}
+            onEditAncestor={ancestorHandlers.handleEditAncestor}
+            onDeleteAncestor={ancestorHandlers.handleDeleteAncestor}
+            onAddParent={ancestorHandlers.handleAddParent}
+            onAddChild={ancestorHandlers.handleAddChild}
+          />
+        ) : (
+          <FamilyTree
+            ancestors={storage.ancestors}
+            onEditAncestor={ancestorHandlers.handleEditAncestor}
+            onDeleteAncestor={ancestorHandlers.handleDeleteAncestor}
+            citizenshipAnalysis={analysis}
+          />
+        )}
 
         {ancestorHandlers.isAncestorModalOpen && (
           <AncestorModal

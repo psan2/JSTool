@@ -1,14 +1,26 @@
 import React from 'react';
 import { Ancestor, LocationEvent, PartialDate } from '../types';
+import { CitizenshipCalculationResult } from '../types/citizenship';
+import CitizenshipDetails from './CitizenshipDetails';
+import CitizenshipBadges from './CitizenshipBadges';
 
 interface AncestorCardProps {
   ancestor: Ancestor;
   allAncestors: Ancestor[];
   onEdit: (ancestor: Ancestor) => void;
   onDelete: (id: string) => void;
+  citizenshipResult?: CitizenshipCalculationResult;
+  citizenshipCountries?: string[];
 }
 
-const AncestorCard: React.FC<AncestorCardProps> = ({ ancestor, allAncestors, onEdit, onDelete }) => {
+const AncestorCard: React.FC<AncestorCardProps> = ({
+  ancestor,
+  allAncestors,
+  onEdit,
+  onDelete,
+  citizenshipResult,
+  citizenshipCountries
+}) => {
   const getDisplayName = (ancestor: Ancestor): string => {
     if (ancestor.firstName || ancestor.lastName) {
       return `${ancestor.firstName || ''} ${ancestor.lastName || ''}`.trim();
@@ -163,7 +175,12 @@ const AncestorCard: React.FC<AncestorCardProps> = ({ ancestor, allAncestors, onE
   return (
     <div className="ancestor-card">
       <div className="ancestor-header">
-        <div className="ancestor-name">{displayName}</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="ancestor-name">{displayName}</div>
+          {citizenshipCountries && citizenshipCountries.length > 0 && (
+            <CitizenshipBadges countries={citizenshipCountries} size="small" />
+          )}
+        </div>
         <div className="ancestor-actions">
           <button
             className="btn btn-small btn-secondary"
@@ -180,6 +197,7 @@ const AncestorCard: React.FC<AncestorCardProps> = ({ ancestor, allAncestors, onE
         </div>
       </div>
       <div className="ancestor-details">
+        {citizenshipResult && <CitizenshipDetails result={citizenshipResult} />}
         {createParentDetails(ancestor, allAncestors)}
         {createChildrenDetails(ancestor, allAncestors)}
         {createEventDetail('Birth', ancestor.birth)}

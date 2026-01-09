@@ -1,0 +1,93 @@
+{
+  "country": "United Kingdom",
+  "rules": [
+    {
+      "effectiveFrom": { "year": 1983, "month": 1, "day": 1 },
+      "effectiveTo": null,
+      "jusSoli": {
+        "enabled": true,
+        "exceptions": ["diplomatic_parents"]
+      },
+      "jusSanguinis": {
+        "enabled": true,
+        "parentRequirements": {
+          "minimumParents": 1,
+          "mustBeMarried": false,
+          "parentMustBeBornInCountry": false
+        },
+        "generationLimit": 1,
+        "registrationRequired": {
+          "required": false
+        }
+      },
+      "naturalization": {
+        "enabled": true,
+        "residencyYears": 5
+      },
+      "marriage": {
+        "enabled": false
+      },
+      "lossConditions": {
+        "dualCitizenshipAllowed": true
+      }
+    },
+    {
+      "effectiveFrom": { "year": 1949, "month": 1, "day": 1 },
+      "effectiveTo": { "year": 1982, "month": 12, "day": 31 },
+      "jusSoli": {
+        "enabled": true
+      },
+      "jusSanguinis": {
+        "enabled": true,
+        "parentRequirements": {
+          "minimumParents": 1,
+          "fatherOnly": true,
+          "mustBeMarried": true
+        },
+        "registrationRequired": {
+          "required": false
+        }
+      },
+      "naturalization": {
+        "enabled": true
+      },
+      "marriage": {
+        "enabled": true,
+        "automatic": true
+      },
+      "lossConditions": {
+        "dualCitizenshipAllowed": false,
+        "losesOnAcquisitionOfOther": true
+      }
+    },
+    {
+      "effectiveFrom": { "year": 1915, "month": 1, "day": 1 },
+      "effectiveTo": { "year": 1948, "month": 12, "day": 31 },
+      "jusSoli": {
+        "enabled": true
+      },
+      "jusSanguinis": {
+        "enabled": true,
+        "parentRequirements": {
+          "minimumParents": 1,
+          "fatherOnly": true,
+          "mustBeMarried": true
+        },
+        "registrationRequired": {
+          "required": false
+        }
+      },
+      "naturalization": {
+        "enabled": true
+      },
+      "marriage": {
+        "enabled": true,
+        "automatic": true
+      },
+      "lossConditions": {
+        "dualCitizenshipAllowed": false,
+        "losesOnAcquisitionOfOther": true
+      }
+    }
+  ]
+}
