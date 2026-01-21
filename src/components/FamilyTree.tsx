@@ -1,7 +1,7 @@
 import React from 'react';
 import { Ancestor } from '../types';
 import { FamilyTreeCitizenshipAnalysis } from '../types/citizenship';
-import AncestorCard from './AncestorCard';
+import CitizenshipCard from './CitizenshipCard';
 
 interface FamilyTreeProps {
   ancestors: Ancestor[];
@@ -36,18 +36,12 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
       <div className="ancestors-container">
         {sortedAncestors.map(ancestor => {
           const result = citizenshipAnalysis?.results.get(ancestor.id);
-          const activeCitizenships = result?.citizenships.filter(c => c.isActive) || [];
-          const countries = Array.from(new Set(activeCitizenships.map(c => c.country)));
 
           return (
-            <AncestorCard
+            <CitizenshipCard
               key={ancestor.id}
               ancestor={ancestor}
-              allAncestors={ancestors}
-              onEdit={onEditAncestor}
-              onDelete={onDeleteAncestor}
               citizenshipResult={result}
-              citizenshipCountries={countries}
             />
           );
         })}

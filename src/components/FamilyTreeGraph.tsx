@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { Ancestor } from "../types";
+import { calculateOptimalLayout } from "../utils/graphLayoutUtils";
 
 interface FamilyTreeGraphProps {
   ancestors: Ancestor[];
@@ -301,7 +302,17 @@ const FamilyTreeGraph: React.FC<FamilyTreeGraphProps> = ({
             {nodes.map((node) => {
               const displayName = getDisplayName(node.ancestor);
               const nodeWidth = Math.max(displayName.length * 8 + 40, 140);
-              const nodeHeight = 80;
+
+              // Calculate required height based on info lines
+              const infoLineCount = [
+                node.ancestor.birth?.date?.year,
+                node.ancestor.marriages && node.ancestor.marriages.length > 0,
+                node.ancestor.naturalizations && node.ancestor.naturalizations.length > 0,
+                node.ancestor.death?.date?.year
+              ].filter(Boolean).length;
+
+              // Base height + space for info lines (10px per line)
+              const nodeHeight = Math.max(80, 50 + infoLineCount * 10);
 
               return (
                 <g key={node.ancestor.id}>
@@ -356,7 +367,7 @@ const FamilyTreeGraph: React.FC<FamilyTreeGraphProps> = ({
                   {/* Node text */}
                   <text
                     x={node.x}
-                    y={node.y - 10}
+                    y={node.y - 15}
                     textAnchor="middle"
                     fontSize="14"
                     fontWeight="bold"
@@ -366,55 +377,51 @@ const FamilyTreeGraph: React.FC<FamilyTreeGraphProps> = ({
                     {displayName}
                   </text>
 
-                  {/* Additional info lines - each on separate line */}
-                  {node.ancestor.birth?.date?.year && (
-                    <text
-                      x={node.x}
-                      y={node.y + 8}
-                      textAnchor="middle"
-                      fontSize="11"
-                      fill="#7f8c8d"
-                      style={{ userSelect: "none" }}
-                    >
-                      b. {node.ancestor.birth.date.year}
-                    </text>
-                  )}
-                  {node.ancestor.marriages && node.ancestor.marriages.length > 0 && (
-                    <text
-                      x={node.x}
-                      y={node.y + 20}
-                      textAnchor="middle"
-                      fontSize="11"
-                      fill="#7f8c8d"
-                      style={{ userSelect: "none" }}
-                    >
-                      m. {node.ancestor.marriages[0].date?.year || node.ancestor.marriages.length}
-                    </text>
-                  )}
-                  {node.ancestor.naturalizations && node.ancestor.naturalizations.length > 0 && (
-                    <text
-                      x={node.x}
-                      y={node.y + 32}
-                      textAnchor="middle"
-                      fontSize="11"
-                      fill="#7f8c8d"
-                      style={{ userSelect: "none" }}
-                    >
-                      n. {node.ancestor.naturalizations[0].date?.year || node.ancestor.naturalizations.length}
-                    </text>
-                  )}
-                  {node.ancestor.death?.date?.year && (
-                    <text
-                      x={node.x}
-                      y={node.y + 44}
-                      textAnchor="middle"
-                      fontSize="11"
-                      fill="#7f8c8d"
-                      style={{ userSelect: "none" }}
-                    >
-                      d. {node.ancestor.death.date.year}
-                    </text>
-                  )}
+                  {/* Additional info lines - dynamically positioned */}
+                  {(() => {
+                    const infoLines: Array<{ text: string; key: string }> = [];
+                    let yOffset = 3;
+                    const lineHeight = 12;
+
+                    if (node.ancestor.birth?.date?.year) {
+                      infoLines.push({
+                        text: `b. ${node.ancestor.birth.date.year}`,
+                        key: "birth",
+                      });
+                    }
+                    if (node.ancestor.marriages && node.ancestor.marriages.length > 0) {
+                      infoLines.push({
+                        text: `m. ${node.ancestor.marriages[0].date?.year || node.ancestor.marriages.length}`,
+                        key: "marriage",
+                      });
+                    }
+                    if (node.ancestor.naturalizations && node.ancestor.naturalizations.length > 0) {
+                      infoLines.push({
+                        text: `n. ${node.ancestor.naturalizations[0].date?.year || node.ancestor.naturalizations.length}`,
+                        key: "naturalization",
+                      });
+                    }
+                    if (node.ancestor.death?.date?.year) {
+                      infoLines.push({
+                        text: `d. ${node.ancestor.death.date.year}`,
+                        key: "death",
+                      });
+                    }
+
+                    return infoLines.map((line, index) => (
+                      <text
+                        key={line.key}
+                        x={node.x}
+                        y={node.y + yOffset + index * lineHeight}
+                        textAnchor="middle"
+                        fontSize="11"
+                        fill="#7f8c8d"
+                        style={{ userSelect: "none" }}
+                      >
+                        {line.text}
+                      </text>
+                    ));
+                  })()}
 
                   {/* Edit button */}
                   <g
@@ -542,8 +549,11 @@ function buildTreeFromRoot(_root: Ancestor, allAncestors: Ancestor[]) {
   const GENERATION_HEIGHT = 180;
   const MIN_HORIZONTAL_SPACING = 200;
   const NODE_HEIGHT = 80;
-  // const BUTTON_SPACE = 50; // Space for buttons above/below nodes
   const PADDING = 100; // Canvas padding
+  const BASE_Y = 200; // Fixed generous starting position
+
+  // Use sophisticated layout algorithm to minimize crossings
+  const optimalPositions = calculateOptimalLayout(allAncestors);
 
   // Group ancestors by generation
   const generations = new Map<number, Ancestor[]>();
@@ -555,23 +565,23 @@ function buildTreeFromRoot(_root: Ancestor, allAncestors: Ancestor[]) {
     generations.get(gen)!.push(ancestor);
   });
 
+  const maxGeneration = Math.max(...Array.from(generations.keys()));
+
+  // Position nodes using optimal layout
   const sortedGenerations = Array.from(generations.entries()).sort(
     (a, b) => a[0] - b[0]
   );
 
-  const maxGeneration = Math.max(...Array.from(generations.keys()));
-  // const minGeneration = Math.min(...Array.from(generations.keys()));
-
-  // Position nodes - use a generous base Y to ensure top button always has room
-  // Start far enough down to accommodate the parent button above the highest generation
-  const BASE_Y = 200; // Fixed generous starting position
-
   sortedGenerations.forEach(([generation, ancestorsInGen]) => {
-    ancestorsInGen.forEach((ancestor, index) => {
-      // Center this generation's nodes
+    // Sort by optimal position
+    const sortedAncestors = [...ancestorsInGen].sort((a, b) => {
+      const posA = optimalPositions.get(a.id) ?? 0;
+      const posB = optimalPositions.get(b.id) ?? 0;
+      return posA - posB;
+    });
+
+    sortedAncestors.forEach((ancestor, index) => {
       const x = PADDING + (index + 0.5) * MIN_HORIZONTAL_SPACING;
-      // Position based on generation offset from maximum
-      // Higher generations (ancestors) get LOWER y values (appear higher on screen)
       const generationOffset = maxGeneration - generation;
       const y = BASE_Y + generationOffset * GENERATION_HEIGHT;
 

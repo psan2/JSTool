@@ -16,6 +16,7 @@ export interface Ancestor {
     id: string;
     firstName?: string;
     lastName?: string;
+    sex?: 'male' | 'female' | 'other'; // Sex/gender for citizenship rules
     parentIds?: string[]; // Array of parent IDs (supports any number of parents)
     generation: number; // Vertical position in tree: 0 = Self, positive = ancestors, negative = descendants
     birth?: LocationEvent;

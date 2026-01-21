@@ -21,7 +21,11 @@ export interface CitizenshipStatus {
     parentCitizenshipIds?: string[]; // Which parent citizenships enabled this
     bornInCountry?: boolean;
     registeredByAge?: number;
+    derivedFromSpouse?: boolean; // Derivative naturalization from spouse
+    spouseCitizenshipId?: string; // Which spouse citizenship enabled this
   };
+  status: "citizen" | "eligible"; // "citizen" = automatic, "eligible" = requires additional steps
+  eligibilityRequirements?: string[]; // e.g., ["language_test", "residency_2_years"]
   lossDate?: PartialDate;
   lossReason?:
     | "renunciation"
@@ -80,6 +84,8 @@ export interface CitizenshipRule {
     enabled: boolean;
     automatic?: boolean; // Automatic upon marriage vs requires application
     residencyRequired?: number;
+    requiresLanguageTest?: boolean; // Requires language proficiency test
+    requiresApplication?: boolean; // Requires formal application (not automatic)
   };
 
   // Loss conditions
@@ -90,6 +96,18 @@ export interface CitizenshipRule {
       years: number;
       exceptions?: string[];
     };
+    // Specific loss triggers
+    losesOnMarriageToForeigner?: boolean; // Some countries had this rule
+    losesOnSpouseNaturalization?: boolean; // Derivative loss
+    exemptAcquisitionMethods?: string[]; // Methods that don't trigger loss (e.g., "birth_jus_soli")
+  };
+
+  // Derivative naturalization (spouse/children automatically naturalized)
+  derivativeNaturalization?: {
+    spouseAutomatic?: boolean; // Spouse automatically naturalized
+    spouseGenderRestriction?: 'male' | 'female'; // Only certain gender gets derivative
+    childrenAutomatic?: boolean; // Minor children automatically naturalized
+    childrenMaxAge?: number; // Maximum age for automatic naturalization
   };
 }
 

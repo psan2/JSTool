@@ -77,9 +77,9 @@ function App() {
     }
   };
 
-  const handleCopyUrl = async () => {
+  const handleCopyUrl = async (includeIdentifyingInfo: boolean = false) => {
     try {
-      const url = storage.exportAsUrl();
+      const url = storage.exportAsUrl(includeIdentifyingInfo);
       await navigator.clipboard.writeText(url);
       showNotification("Shareable URL copied to clipboard!", "success");
     } catch {
@@ -87,9 +87,9 @@ function App() {
     }
   };
 
-  const handleCopyData = async () => {
+  const handleCopyData = async (includeIdentifyingInfo: boolean = false) => {
     try {
-      const data = storage.exportAsBase64();
+      const data = storage.exportAsBase64(includeIdentifyingInfo);
       await navigator.clipboard.writeText(data);
       showNotification("Data string copied to clipboard!", "success");
     } catch {
@@ -105,6 +105,10 @@ function App() {
     } catch {
       showNotification("Failed to copy JSON to clipboard.", "error");
     }
+  };
+
+  const handleGetExportData = (includeIdentifyingInfo: boolean = false): string => {
+    return storage.exportAsBase64(includeIdentifyingInfo);
   };
 
   return (
@@ -139,7 +143,7 @@ function App() {
             className={`btn ${viewMode === 'list' ? 'btn-primary' : 'btn-secondary'}`}
             onClick={() => setViewMode('list')}
           >
-            📋 List View (with Citizenship)
+            🛂 Citizenship View
           </button>
         </div>
 
@@ -186,10 +190,10 @@ function App() {
 
         {isImportExportModalOpen && (
           <ImportExportModal
-            exportData={storage.exportAsBase64()}
             onImport={handleImportData}
             onCopyUrl={handleCopyUrl}
             onCopyData={handleCopyData}
+            onGetExportData={handleGetExportData}
             onClose={() => setIsImportExportModalOpen(false)}
           />
         )}

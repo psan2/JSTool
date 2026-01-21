@@ -203,6 +203,7 @@ export const calculateCitizenships = (
               const marriageCitizenships = evaluator.evaluateMarriage(
                 ancestor,
                 allCitizenships,
+                citizenships,
                 rule,
                 country
               );
@@ -212,10 +213,40 @@ export const calculateCitizenships = (
         }
       }
 
+      // Evaluate derivative naturalization from spouse
+      if (ancestor.marriages) {
+        for (const marriage of ancestor.marriages) {
+          if (marriage.date && marriage.date.year !== undefined && marriage.partnerId) {
+            const spouseCitizenships = allCitizenships.get(marriage.partnerId) || [];
+
+            for (const spouseCitizenship of spouseCitizenships) {
+              if (spouseCitizenship.acquisitionMethod === "naturalization" &&
+                  spouseCitizenship.acquisitionDate) {
+                const rule = getApplicableRule(
+                  spouseCitizenship.country,
+                  spouseCitizenship.acquisitionDate,
+                  ruleCache
+                );
+                if (rule) {
+                  const derivativeCitizenships = evaluator.evaluateDerivativeNaturalization(
+                    ancestor,
+                    allCitizenships,
+                    rule,
+                    spouseCitizenship.country
+                  );
+                  citizenships.push(...derivativeCitizenships);
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // Evaluate loss conditions for all citizenships after all acquisitions are determined
       for (const citizenship of citizenships) {
-        if (citizenship.country === country && citizenship.acquisitionDate) {
+        if (citizenship.acquisitionDate) {
           const rule = getApplicableRule(
-            country,
+            citizenship.country,
             citizenship.acquisitionDate,
             ruleCache
           );

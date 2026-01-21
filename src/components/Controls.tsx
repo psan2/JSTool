@@ -28,7 +28,7 @@ const Controls: React.FC<ControlsProps> = ({
         onBulkEdit={onBulkEdit}
       />
       <button className="btn btn-secondary" onClick={onImport}>
-        Import Data
+        Import/Export
       </button>
       <ExportButton
         onExportUrl={onExportUrl}

@@ -212,6 +212,7 @@ const CountryAutocomplete: React.FC<CountryAutocompleteProps> = ({
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [filteredCountries, setFilteredCountries] = useState<string[]>([]);
+  const [selectedIndex, setSelectedIndex] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -223,12 +224,29 @@ const CountryAutocomplete: React.FC<CountryAutocompleteProps> = ({
           country.toLowerCase() !== value.toLowerCase() // Don't show exact matches
       ).slice(0, 10); // Limit to 10 suggestions
       setFilteredCountries(filtered);
-      setIsOpen(filtered.length > 0 && value.length > 0);
+      // Only open if there are suggestions AND we're not on an exact match
+      const isExactMatch = COUNTRIES.some(c => c.toLowerCase() === value.toLowerCase());
+      setIsOpen(filtered.length > 0 && value.length > 0 && !isExactMatch);
+      setSelectedIndex(-1); // Reset selection when list changes
     } else {
       setFilteredCountries([]);
       setIsOpen(false);
+      setSelectedIndex(-1);
     }
   }, [value]);
+
+  // Scroll selected item into view
+  useEffect(() => {
+    if (selectedIndex >= 0 && dropdownRef.current) {
+      const selectedElement = dropdownRef.current.children[selectedIndex] as HTMLElement;
+      if (selectedElement) {
+        selectedElement.scrollIntoView({
+          block: "nearest",
+          behavior: "smooth",
+        });
+      }
+    }
+  }, [selectedIndex]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -261,10 +279,38 @@ const CountryAutocomplete: React.FC<CountryAutocompleteProps> = ({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Escape") {
-      setIsOpen(false);
+    if (!isOpen || filteredCountries.length === 0) {
+      if (e.key === "ArrowDown" && filteredCountries.length > 0) {
+        e.preventDefault();
+        setIsOpen(true);
+        setSelectedIndex(0);
+      }
+      return;
     }
-    // Allow all other keys to pass through normally (including space)
+
+    switch (e.key) {
+      case "ArrowDown":
+        e.preventDefault();
+        setSelectedIndex((prev) =>
+          prev < filteredCountries.length - 1 ? prev + 1 : prev
+        );
+        break;
+      case "ArrowUp":
+        e.preventDefault();
+        setSelectedIndex((prev) => (prev > 0 ? prev - 1 : -1));
+        break;
+      case "Enter":
+        e.preventDefault();
+        if (selectedIndex >= 0 && selectedIndex < filteredCountries.length) {
+          handleCountrySelect(filteredCountries[selectedIndex]);
+        }
+        break;
+      case "Escape":
+        e.preventDefault();
+        setIsOpen(false);
+        setSelectedIndex(-1);
+        break;
+    }
   };
 
   return (
@@ -291,7 +337,10 @@ const CountryAutocomplete: React.FC<CountryAutocompleteProps> = ({
           ...inputStyle,
         }}
         onFocus={() => {
-          if (value && filteredCountries.length > 0) {
+          // Only open dropdown if there are filtered suggestions
+          // Don't open for exact matches
+          const isExactMatch = COUNTRIES.some(c => c.toLowerCase() === value.toLowerCase());
+          if (value && filteredCountries.length > 0 && !isExactMatch) {
             setIsOpen(true);
           }
         }}
@@ -326,13 +375,20 @@ const CountryAutocomplete: React.FC<CountryAutocompleteProps> = ({
                   index < filteredCountries.length - 1
                     ? "1px solid #eee"
                     : "none",
+                backgroundColor: selectedIndex === index ? "#3498db" : "white",
+                color: selectedIndex === index ? "white" : "inherit",
                 transition: "background-color 0.2s ease",
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = "#f8f9fa";
+                if (selectedIndex !== index) {
+                  e.currentTarget.style.backgroundColor = "#f8f9fa";
+                }
+                setSelectedIndex(index);
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = "white";
+                if (selectedIndex !== index) {
+                  e.currentTarget.style.backgroundColor = "white";
+                }
               }}
             >
               {country}

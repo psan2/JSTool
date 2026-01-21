@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Ancestor } from "../types";
-import Modal from "./Modal";
 import CountryAutocomplete from "./CountryAutocomplete";
+import Modal from "./Modal";
 
 interface BulkEditModalProps {
   ancestors: Ancestor[];
@@ -23,7 +23,9 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({
   const [focusedCell, setFocusedCell] = useState<EditableCell | null>(null);
   const [newGeneration, setNewGeneration] = useState("0");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [rawDateInputs, setRawDateInputs] = useState<Map<string, string>>(new Map());
+  const [rawDateInputs, setRawDateInputs] = useState<Map<string, string>>(
+    new Map()
+  );
   const [invalidDates, setInvalidDates] = useState<Set<string>>(new Set());
   const tableRef = useRef<HTMLDivElement>(null);
 
@@ -37,7 +39,9 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({
     "generation",
     "firstName",
     "lastName",
+    "sex",
     "birthDate",
+    "birthCountry",
     "natzDate",
     "natzCountry",
     "marriageDate",
@@ -46,9 +50,13 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({
     "deathCountry",
   ];
 
-  const handleCellChange = (ancestorId: string, field: keyof Ancestor, value: any) => {
-    setEditableAncestors(prev =>
-      prev.map(a =>
+  const handleCellChange = (
+    ancestorId: string,
+    field: keyof Ancestor,
+    value: any
+  ) => {
+    setEditableAncestors((prev) =>
+      prev.map((a) =>
         a.id === ancestorId
           ? { ...a, [field]: value, updatedAt: Date.now() }
           : a
@@ -61,35 +69,12 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({
     ancestorId: string,
     fieldName: string
   ) => {
-    const currentRowIndex = editableAncestors.findIndex(a => a.id === ancestorId);
+    const currentRowIndex = editableAncestors.findIndex(
+      (a) => a.id === ancestorId
+    );
     const currentFieldIndex = fields.indexOf(fieldName);
 
-    if (e.key === "Tab") {
-      e.preventDefault();
-      if (e.shiftKey) {
-        // Shift+Tab: Move left
-        if (currentFieldIndex > 0) {
-          setFocusedCell({ ancestorId, field: fields[currentFieldIndex - 1] });
-        } else if (currentRowIndex > 0) {
-          // Move to last field of previous row
-          setFocusedCell({
-            ancestorId: editableAncestors[currentRowIndex - 1].id,
-            field: fields[fields.length - 1],
-          });
-        }
-      } else {
-        // Tab: Move right
-        if (currentFieldIndex < fields.length - 1) {
-          setFocusedCell({ ancestorId, field: fields[currentFieldIndex + 1] });
-        } else if (currentRowIndex < editableAncestors.length - 1) {
-          // Move to first field of next row
-          setFocusedCell({
-            ancestorId: editableAncestors[currentRowIndex + 1].id,
-            field: fields[0],
-          });
-        }
-      }
-    } else if (e.key === "Enter") {
+    if (e.key === "Enter") {
       e.preventDefault();
       if (e.shiftKey) {
         // Shift+Enter: Move up
@@ -135,14 +120,14 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({
       updatedAt: now,
     };
 
-    setEditableAncestors(prev => {
+    setEditableAncestors((prev) => {
       const updated = [...prev, newAncestor];
       return updated.sort((a, b) => b.generation - a.generation);
     });
   };
 
   const handleToggleSelect = (ancestorId: string) => {
-    setSelectedIds(prev => {
+    setSelectedIds((prev) => {
       const newSet = new Set(prev);
       if (newSet.has(ancestorId)) {
         newSet.delete(ancestorId);
@@ -157,15 +142,21 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({
     if (selectedIds.size === editableAncestors.length) {
       setSelectedIds(new Set());
     } else {
-      setSelectedIds(new Set(editableAncestors.map(a => a.id)));
+      setSelectedIds(new Set(editableAncestors.map((a) => a.id)));
     }
   };
 
   const handleDeleteSelected = () => {
     if (selectedIds.size === 0) return;
 
-    if (window.confirm(`Are you sure you want to delete ${selectedIds.size} selected ancestor(s)?`)) {
-      setEditableAncestors(prev => prev.filter(a => !selectedIds.has(a.id)));
+    if (
+      window.confirm(
+        `Are you sure you want to delete ${selectedIds.size} selected ancestor(s)?`
+      )
+    ) {
+      setEditableAncestors((prev) =>
+        prev.filter((a) => !selectedIds.has(a.id))
+      );
       setSelectedIds(new Set());
     }
   };
@@ -178,7 +169,11 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({
     onSave(editableAncestors);
   };
 
-  const formatDate = (date?: { year?: number; month?: number; day?: number }) => {
+  const formatDate = (date?: {
+    year?: number;
+    month?: number;
+    day?: number;
+  }) => {
     if (!date) return "";
     const parts = [];
     if (date.year) parts.push(date.year);
@@ -187,11 +182,13 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({
     return parts.join("-");
   };
 
-  const parseDate = (dateStr: string): { year?: number; month?: number; day?: number } | null => {
+  const parseDate = (
+    dateStr: string
+  ): { year?: number; month?: number; day?: number } | null => {
     if (!dateStr || !dateStr.trim()) return null;
 
     // Split by dash, slash, or period
-    const parts = dateStr.split(/[-\/\.]/).filter(p => p.trim());
+    const parts = dateStr.split(/[-\/\.]/).filter((p) => p.trim());
 
     // Validate format: YYYY, YYYY-MM, or YYYY-MM-DD
     if (parts.length < 1 || parts.length > 3) return null;
@@ -223,38 +220,81 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({
     return date;
   };
 
-  const handleDateBlur = (ancestorId: string, field: keyof Ancestor, rawValue: string, fieldKey: string) => {
+  const handleDateBlur = (
+    ancestorId: string,
+    field: keyof Ancestor,
+    rawValue: string,
+    fieldKey: string
+  ) => {
     const parsed = parseDate(rawValue);
 
     if (rawValue.trim() && !parsed) {
       // Invalid date - mark as error
-      setInvalidDates(prev => new Set(prev).add(`${ancestorId}-${fieldKey}`));
+      setInvalidDates((prev) => new Set(prev).add(`${ancestorId}-${fieldKey}`));
     } else {
       // Valid or empty - clear error and save
-      setInvalidDates(prev => {
+      setInvalidDates((prev) => {
         const newSet = new Set(prev);
         newSet.delete(`${ancestorId}-${fieldKey}`);
         return newSet;
       });
 
+      const ancestor = editableAncestors.find(a => a.id === ancestorId);
+      if (!ancestor) return;
+
       if (parsed) {
-        handleCellChange(ancestorId, field, { date: parsed });
+        // Preserve existing data when updating date
+        if (field === "marriages") {
+          const existing = ancestor.marriages?.[0];
+          handleCellChange(ancestorId, field, [{ ...existing, date: parsed }]);
+        } else if (field === "naturalizations") {
+          const existing = ancestor.naturalizations?.[0];
+          handleCellChange(ancestorId, field, [{ ...existing, date: parsed }]);
+        } else {
+          // For birth/death, preserve existing country
+          const existing = ancestor[field] as any;
+          handleCellChange(ancestorId, field, { ...existing, date: parsed });
+        }
       } else {
-        handleCellChange(ancestorId, field, undefined);
+        // Empty date - only clear if there's no other data
+        if (field === "marriages") {
+          const existing = ancestor.marriages?.[0];
+          if (!existing?.country) {
+            handleCellChange(ancestorId, field, undefined);
+          }
+        } else if (field === "naturalizations") {
+          const existing = ancestor.naturalizations?.[0];
+          if (!existing?.country) {
+            handleCellChange(ancestorId, field, undefined);
+          }
+        } else {
+          const existing = ancestor[field] as any;
+          if (!existing?.country) {
+            handleCellChange(ancestorId, field, undefined);
+          }
+        }
       }
     }
   };
 
-  const handleDateChange = (ancestorId: string, fieldKey: string, value: string) => {
+  const handleDateChange = (
+    ancestorId: string,
+    fieldKey: string,
+    value: string
+  ) => {
     // Store raw input
-    setRawDateInputs(prev => {
+    setRawDateInputs((prev) => {
       const newMap = new Map(prev);
       newMap.set(`${ancestorId}-${fieldKey}`, value);
       return newMap;
     });
   };
 
-  const getRawDateValue = (ancestorId: string, fieldKey: string, formattedValue: string): string => {
+  const getRawDateValue = (
+    ancestorId: string,
+    fieldKey: string,
+    formattedValue: string
+  ): string => {
     const key = `${ancestorId}-${fieldKey}`;
     return rawDateInputs.get(key) ?? formattedValue;
   };
@@ -266,7 +306,15 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({
   return (
     <Modal title="Bulk Add/Edit Ancestors" onClose={onClose} maxWidth="90%">
       <div style={{ padding: "20px" }}>
-        <div style={{ marginBottom: "20px", display: "flex", gap: "10px", alignItems: "center", justifyContent: "space-between" }}>
+        <div
+          style={{
+            marginBottom: "20px",
+            display: "flex",
+            gap: "10px",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
           <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
             <label>
               Add Ancestor to Generation:
@@ -320,29 +368,139 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({
           >
             <thead>
               <tr style={{ background: "#f8f9fa", position: "sticky", top: 0 }}>
-                <th style={{ padding: "10px", borderBottom: "2px solid #ddd", width: "40px" }}>
+                <th
+                  style={{
+                    padding: "10px",
+                    borderBottom: "2px solid #ddd",
+                    width: "40px",
+                  }}
+                >
                   <input
                     type="checkbox"
-                    checked={selectedIds.size === editableAncestors.length && editableAncestors.length > 0}
+                    checked={
+                      selectedIds.size === editableAncestors.length &&
+                      editableAncestors.length > 0
+                    }
                     onChange={handleToggleSelectAll}
                     style={{ cursor: "pointer" }}
                   />
                 </th>
-                <th style={{ padding: "10px", borderBottom: "2px solid #ddd", minWidth: "60px" }}>Gen</th>
-                <th style={{ padding: "10px", borderBottom: "2px solid #ddd", minWidth: "120px" }}>First Name</th>
-                <th style={{ padding: "10px", borderBottom: "2px solid #ddd", minWidth: "120px" }}>Last Name</th>
-                <th style={{ padding: "10px", borderBottom: "2px solid #ddd", minWidth: "100px" }}>Birth Date</th>
-                <th style={{ padding: "10px", borderBottom: "2px solid #ddd", minWidth: "100px" }}>Natz Date</th>
-                <th style={{ padding: "10px", borderBottom: "2px solid #ddd", minWidth: "120px" }}>Natz Country</th>
-                <th style={{ padding: "10px", borderBottom: "2px solid #ddd", minWidth: "100px" }}>Marriage Date</th>
-                <th style={{ padding: "10px", borderBottom: "2px solid #ddd", minWidth: "120px" }}>Marriage Country</th>
-                <th style={{ padding: "10px", borderBottom: "2px solid #ddd", minWidth: "100px" }}>Death Date</th>
-                <th style={{ padding: "10px", borderBottom: "2px solid #ddd", minWidth: "120px" }}>Death Country</th>
+                <th
+                  style={{
+                    padding: "10px",
+                    borderBottom: "2px solid #ddd",
+                    minWidth: "60px",
+                  }}
+                >
+                  Gen
+                </th>
+                <th
+                  style={{
+                    padding: "10px",
+                    borderBottom: "2px solid #ddd",
+                    minWidth: "120px",
+                  }}
+                >
+                  First Name
+                </th>
+                <th
+                  style={{
+                    padding: "10px",
+                    borderBottom: "2px solid #ddd",
+                    minWidth: "120px",
+                  }}
+                >
+                  Last Name
+                </th>
+                <th
+                  style={{
+                    padding: "10px",
+                    borderBottom: "2px solid #ddd",
+                    minWidth: "80px",
+                  }}
+                >
+                  Sex
+                </th>
+                <th
+                  style={{
+                    padding: "10px",
+                    borderBottom: "2px solid #ddd",
+                    minWidth: "100px",
+                  }}
+                >
+                  Birth Date
+                </th>
+                <th
+                  style={{
+                    padding: "10px",
+                    borderBottom: "2px solid #ddd",
+                    minWidth: "120px",
+                  }}
+                >
+                  Birth Country
+                </th>
+                <th
+                  style={{
+                    padding: "10px",
+                    borderBottom: "2px solid #ddd",
+                    minWidth: "100px",
+                  }}
+                >
+                  Natz Date
+                </th>
+                <th
+                  style={{
+                    padding: "10px",
+                    borderBottom: "2px solid #ddd",
+                    minWidth: "120px",
+                  }}
+                >
+                  Natz Country
+                </th>
+                <th
+                  style={{
+                    padding: "10px",
+                    borderBottom: "2px solid #ddd",
+                    minWidth: "100px",
+                  }}
+                >
+                  Marriage Date
+                </th>
+                <th
+                  style={{
+                    padding: "10px",
+                    borderBottom: "2px solid #ddd",
+                    minWidth: "120px",
+                  }}
+                >
+                  Marriage Country
+                </th>
+                <th
+                  style={{
+                    padding: "10px",
+                    borderBottom: "2px solid #ddd",
+                    minWidth: "100px",
+                  }}
+                >
+                  Death Date
+                </th>
+                <th
+                  style={{
+                    padding: "10px",
+                    borderBottom: "2px solid #ddd",
+                    minWidth: "120px",
+                  }}
+                >
+                  Death Country
+                </th>
               </tr>
             </thead>
             <tbody>
               {editableAncestors.map((ancestor, rowIndex) => (
-                <tr key={ancestor.id} style={{ borderBottom: "1px solid #eee" }}>
+                <tr
+                  key={ancestor.id}
+                  style={{ borderBottom: "1px solid #eee" }}
+                >
                   <td style={{ padding: "5px", textAlign: "center" }}>
                     <input
                       type="checkbox"
@@ -357,9 +515,15 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({
                       name={`${ancestor.id}-generation`}
                       value={ancestor.generation}
                       onChange={(e) =>
-                        handleCellChange(ancestor.id, "generation", parseInt(e.target.value) || 0)
+                        handleCellChange(
+                          ancestor.id,
+                          "generation",
+                          parseInt(e.target.value) || 0
+                        )
                       }
-                      onKeyDown={(e) => handleKeyDown(e, ancestor.id, "generation")}
+                      onKeyDown={(e) =>
+                        handleKeyDown(e, ancestor.id, "generation")
+                      }
                       data-ancestor-id={ancestor.id}
                       data-field="generation"
                       style={{
@@ -376,9 +540,15 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({
                       name={`${ancestor.id}-firstName`}
                       value={ancestor.firstName || ""}
                       onChange={(e) =>
-                        handleCellChange(ancestor.id, "firstName", e.target.value || undefined)
+                        handleCellChange(
+                          ancestor.id,
+                          "firstName",
+                          e.target.value || undefined
+                        )
                       }
-                      onKeyDown={(e) => handleKeyDown(e, ancestor.id, "firstName")}
+                      onKeyDown={(e) =>
+                        handleKeyDown(e, ancestor.id, "firstName")
+                      }
                       data-ancestor-id={ancestor.id}
                       data-field="firstName"
                       style={{
@@ -395,9 +565,15 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({
                       name={`${ancestor.id}-lastName`}
                       value={ancestor.lastName || ""}
                       onChange={(e) =>
-                        handleCellChange(ancestor.id, "lastName", e.target.value || undefined)
+                        handleCellChange(
+                          ancestor.id,
+                          "lastName",
+                          e.target.value || undefined
+                        )
                       }
-                      onKeyDown={(e) => handleKeyDown(e, ancestor.id, "lastName")}
+                      onKeyDown={(e) =>
+                        handleKeyDown(e, ancestor.id, "lastName")
+                      }
                       data-ancestor-id={ancestor.id}
                       data-field="lastName"
                       style={{
@@ -408,14 +584,63 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({
                       }}
                     />
                   </td>
+                  <td style={{ padding: "5px" }}>
+                    <select
+                      name={`${ancestor.id}-sex`}
+                      value={ancestor.sex || ""}
+                      onChange={(e) =>
+                        handleCellChange(
+                          ancestor.id,
+                          "sex",
+                          e.target.value || undefined
+                        )
+                      }
+                      onKeyDown={(e) =>
+                        handleKeyDown(e as any, ancestor.id, "sex")
+                      }
+                      data-ancestor-id={ancestor.id}
+                      data-field="sex"
+                      style={{
+                        width: "100%",
+                        padding: "5px",
+                        border: "1px solid #ddd",
+                        borderRadius: "2px",
+                        fontSize: "14px",
+                      }}
+                    >
+                      <option value="">-</option>
+                      <option value="male">M</option>
+                      <option value="female">F</option>
+                      <option value="other">O</option>
+                    </select>
+                  </td>
                   <td style={{ padding: "5px", position: "relative" }}>
                     <input
                       type="text"
                       name={`${ancestor.id}-birthDate`}
-                      value={getRawDateValue(ancestor.id, "birthDate", formatDate(ancestor.birth?.date))}
-                      onChange={(e) => handleDateChange(ancestor.id, "birthDate", e.target.value)}
-                      onBlur={(e) => handleDateBlur(ancestor.id, "birth", e.target.value, "birthDate")}
-                      onKeyDown={(e) => handleKeyDown(e, ancestor.id, "birthDate")}
+                      value={getRawDateValue(
+                        ancestor.id,
+                        "birthDate",
+                        formatDate(ancestor.birth?.date)
+                      )}
+                      onChange={(e) =>
+                        handleDateChange(
+                          ancestor.id,
+                          "birthDate",
+                          e.target.value
+                        )
+                      }
+                      onBlur={(e) =>
+                        handleDateBlur(
+                          ancestor.id,
+                          "birth",
+                          e.target.value,
+                          "birthDate"
+                        )
+                      }
+                      onKeyDown={(e) =>
+                        handleKeyDown(e, ancestor.id, "birthDate")
+                      }
                       data-ancestor-id={ancestor.id}
                       data-field="birthDate"
                       placeholder="YYYY-MM-DD"
@@ -423,32 +648,95 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({
                       style={{
                         width: "100%",
                         padding: "5px",
-                        border: isDateInvalid(ancestor.id, "birthDate") ? "2px solid #e74c3c" : "1px solid #ddd",
+                        border: isDateInvalid(ancestor.id, "birthDate")
+                          ? "2px solid #e74c3c"
+                          : "1px solid #ddd",
                         borderRadius: "2px",
-                        backgroundColor: isDateInvalid(ancestor.id, "birthDate") ? "#fff5f5" : "white",
+                        backgroundColor: isDateInvalid(ancestor.id, "birthDate")
+                          ? "#fff5f5"
+                          : "white",
                       }}
                     />
                     {isDateInvalid(ancestor.id, "birthDate") && (
-                      <div style={{
-                        position: "absolute",
-                        top: "100%",
-                        left: "5px",
-                        fontSize: "10px",
-                        color: "#e74c3c",
-                        marginTop: "2px"
-                      }}>
+                      <div
+                        style={{
+                          position: "absolute",
+                          top: "100%",
+                          left: "5px",
+                          fontSize: "10px",
+                          color: "#e74c3c",
+                          marginTop: "2px",
+                        }}
+                      >
                         Invalid Date
                       </div>
                     )}
+                  </td>
+                  <td style={{ padding: "5px" }}>
+                    <div
+                      onKeyDown={(e) => {
+                        if (e.key === "Tab" || e.key === "Enter") {
+                          handleKeyDown(e as any, ancestor.id, "birthCountry");
+                        }
+                      }}
+                      data-ancestor-id={ancestor.id}
+                      data-field="birthCountry"
+                    >
+                      <CountryAutocomplete
+                        name={`${ancestor.id}-birthCountry`}
+                        value={ancestor.birth?.country || ""}
+                        onChange={(country) => {
+                          const existing = ancestor.birth;
+                          // Keep the birth object if there's a country OR a date
+                          if (country || existing?.date) {
+                            handleCellChange(
+                              ancestor.id,
+                              "birth",
+                              { ...existing, country: country || undefined }
+                            );
+                          } else {
+                            handleCellChange(ancestor.id, "birth", undefined);
+                          }
+                        }}
+                        placeholder="Country"
+                        inputStyle={{
+                          width: "100%",
+                          padding: "5px",
+                          border: "1px solid #ddd",
+                          borderRadius: "2px",
+                          fontSize: "14px",
+                          boxSizing: "border-box",
+                        }}
+                      />
+                    </div>
                   </td>
                   <td style={{ padding: "5px", position: "relative" }}>
                     <input
                       type="text"
                       name={`${ancestor.id}-natzDate`}
-                      value={getRawDateValue(ancestor.id, "natzDate", formatDate(ancestor.naturalizations?.[0]?.date))}
-                      onChange={(e) => handleDateChange(ancestor.id, "natzDate", e.target.value)}
-                      onBlur={(e) => handleDateBlur(ancestor.id, "naturalizations", e.target.value, "natzDate")}
-                      onKeyDown={(e) => handleKeyDown(e, ancestor.id, "natzDate")}
+                      value={getRawDateValue(
+                        ancestor.id,
+                        "natzDate",
+                        formatDate(ancestor.naturalizations?.[0]?.date)
+                      )}
+                      onChange={(e) =>
+                        handleDateChange(
+                          ancestor.id,
+                          "natzDate",
+                          e.target.value
+                        )
+                      }
+                      onBlur={(e) =>
+                        handleDateBlur(
+                          ancestor.id,
+                          "naturalizations",
+                          e.target.value,
+                          "natzDate"
+                        )
+                      }
+                      onKeyDown={(e) =>
+                        handleKeyDown(e, ancestor.id, "natzDate")
+                      }
                       data-ancestor-id={ancestor.id}
                       data-field="natzDate"
                       placeholder="YYYY-MM-DD"
@@ -456,20 +744,26 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({
                       style={{
                         width: "100%",
                         padding: "5px",
-                        border: isDateInvalid(ancestor.id, "natzDate") ? "2px solid #e74c3c" : "1px solid #ddd",
+                        border: isDateInvalid(ancestor.id, "natzDate")
+                          ? "2px solid #e74c3c"
+                          : "1px solid #ddd",
                         borderRadius: "2px",
-                        backgroundColor: isDateInvalid(ancestor.id, "natzDate") ? "#fff5f5" : "white",
+                        backgroundColor: isDateInvalid(ancestor.id, "natzDate")
+                          ? "#fff5f5"
+                          : "white",
                       }}
                     />
                     {isDateInvalid(ancestor.id, "natzDate") && (
-                      <div style={{
-                        position: "absolute",
-                        top: "100%",
-                        left: "5px",
-                        fontSize: "10px",
-                        color: "#e74c3c",
-                        marginTop: "2px"
-                      }}>
+                      <div
+                        style={{
+                          position: "absolute",
+                          top: "100%",
+                          left: "5px",
+                          fontSize: "10px",
+                          color: "#e74c3c",
+                          marginTop: "2px",
+                        }}
+                      >
                         Invalid Date
                       </div>
                     )}
@@ -490,8 +784,16 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({
                         value={ancestor.naturalizations?.[0]?.country || ""}
                         onChange={(country) => {
                           const existing = ancestor.naturalizations?.[0];
-                          const natz = country || existing?.date ? [{ ...existing, country }] : undefined;
-                          handleCellChange(ancestor.id, "naturalizations", natz);
+                          // Keep naturalization if there's a country OR a date
+                          if (country || existing?.date) {
+                            handleCellChange(
+                              ancestor.id,
+                              "naturalizations",
+                              [{ ...existing, country: country || undefined }]
+                            );
+                          } else {
+                            handleCellChange(ancestor.id, "naturalizations", undefined);
+                          }
                         }}
                         placeholder="Country"
                         inputStyle={{
@@ -509,10 +811,29 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({
                     <input
                       type="text"
                       name={`${ancestor.id}-marriageDate`}
-                      value={getRawDateValue(ancestor.id, "marriageDate", formatDate(ancestor.marriages?.[0]?.date))}
-                      onChange={(e) => handleDateChange(ancestor.id, "marriageDate", e.target.value)}
-                      onBlur={(e) => handleDateBlur(ancestor.id, "marriages", e.target.value, "marriageDate")}
-                      onKeyDown={(e) => handleKeyDown(e, ancestor.id, "marriageDate")}
+                      value={getRawDateValue(
+                        ancestor.id,
+                        "marriageDate",
+                        formatDate(ancestor.marriages?.[0]?.date)
+                      )}
+                      onChange={(e) =>
+                        handleDateChange(
+                          ancestor.id,
+                          "marriageDate",
+                          e.target.value
+                        )
+                      }
+                      onBlur={(e) =>
+                        handleDateBlur(
+                          ancestor.id,
+                          "marriages",
+                          e.target.value,
+                          "marriageDate"
+                        )
+                      }
+                      onKeyDown={(e) =>
+                        handleKeyDown(e, ancestor.id, "marriageDate")
+                      }
                       data-ancestor-id={ancestor.id}
                       data-field="marriageDate"
                       placeholder="YYYY-MM-DD"
@@ -520,20 +841,29 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({
                       style={{
                         width: "100%",
                         padding: "5px",
-                        border: isDateInvalid(ancestor.id, "marriageDate") ? "2px solid #e74c3c" : "1px solid #ddd",
+                        border: isDateInvalid(ancestor.id, "marriageDate")
+                          ? "2px solid #e74c3c"
+                          : "1px solid #ddd",
                         borderRadius: "2px",
-                        backgroundColor: isDateInvalid(ancestor.id, "marriageDate") ? "#fff5f5" : "white",
+                        backgroundColor: isDateInvalid(
+                          ancestor.id,
+                          "marriageDate"
+                        )
+                          ? "#fff5f5"
+                          : "white",
                       }}
                     />
                     {isDateInvalid(ancestor.id, "marriageDate") && (
-                      <div style={{
-                        position: "absolute",
-                        top: "100%",
-                        left: "5px",
-                        fontSize: "10px",
-                        color: "#e74c3c",
-                        marginTop: "2px"
-                      }}>
+                      <div
+                        style={{
+                          position: "absolute",
+                          top: "100%",
+                          left: "5px",
+                          fontSize: "10px",
+                          color: "#e74c3c",
+                          marginTop: "2px",
+                        }}
+                      >
                         Invalid Date
                       </div>
                     )}
@@ -542,7 +872,11 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({
                     <div
                       onKeyDown={(e) => {
                         if (e.key === "Tab" || e.key === "Enter") {
-                          handleKeyDown(e as any, ancestor.id, "marriageCountry");
+                          handleKeyDown(
+                            e as any,
+                            ancestor.id,
+                            "marriageCountry"
+                          );
                         }
                       }}
                       data-ancestor-id={ancestor.id}
@@ -553,8 +887,16 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({
                         value={ancestor.marriages?.[0]?.country || ""}
                         onChange={(country) => {
                           const existing = ancestor.marriages?.[0];
-                          const marriage = country || existing?.date ? [{ ...existing, country }] : undefined;
-                          handleCellChange(ancestor.id, "marriages", marriage);
+                          // Keep marriage if there's a country OR a date
+                          if (country || existing?.date) {
+                            handleCellChange(
+                              ancestor.id,
+                              "marriages",
+                              [{ ...existing, country: country || undefined }]
+                            );
+                          } else {
+                            handleCellChange(ancestor.id, "marriages", undefined);
+                          }
                         }}
                         placeholder="Country"
                         inputStyle={{
@@ -572,10 +914,29 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({
                     <input
                       type="text"
                       name={`${ancestor.id}-deathDate`}
-                      value={getRawDateValue(ancestor.id, "deathDate", formatDate(ancestor.death?.date))}
-                      onChange={(e) => handleDateChange(ancestor.id, "deathDate", e.target.value)}
-                      onBlur={(e) => handleDateBlur(ancestor.id, "death", e.target.value, "deathDate")}
-                      onKeyDown={(e) => handleKeyDown(e, ancestor.id, "deathDate")}
+                      value={getRawDateValue(
+                        ancestor.id,
+                        "deathDate",
+                        formatDate(ancestor.death?.date)
+                      )}
+                      onChange={(e) =>
+                        handleDateChange(
+                          ancestor.id,
+                          "deathDate",
+                          e.target.value
+                        )
+                      }
+                      onBlur={(e) =>
+                        handleDateBlur(
+                          ancestor.id,
+                          "death",
+                          e.target.value,
+                          "deathDate"
+                        )
+                      }
+                      onKeyDown={(e) =>
+                        handleKeyDown(e, ancestor.id, "deathDate")
+                      }
                       data-ancestor-id={ancestor.id}
                       data-field="deathDate"
                       placeholder="YYYY-MM-DD"
@@ -583,20 +944,26 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({
                       style={{
                         width: "100%",
                         padding: "5px",
-                        border: isDateInvalid(ancestor.id, "deathDate") ? "2px solid #e74c3c" : "1px solid #ddd",
+                        border: isDateInvalid(ancestor.id, "deathDate")
+                          ? "2px solid #e74c3c"
+                          : "1px solid #ddd",
                         borderRadius: "2px",
-                        backgroundColor: isDateInvalid(ancestor.id, "deathDate") ? "#fff5f5" : "white",
+                        backgroundColor: isDateInvalid(ancestor.id, "deathDate")
+                          ? "#fff5f5"
+                          : "white",
                       }}
                     />
                     {isDateInvalid(ancestor.id, "deathDate") && (
-                      <div style={{
-                        position: "absolute",
-                        top: "100%",
-                        left: "5px",
-                        fontSize: "10px",
-                        color: "#e74c3c",
-                        marginTop: "2px"
-                      }}>
+                      <div
+                        style={{
+                          position: "absolute",
+                          top: "100%",
+                          left: "5px",
+                          fontSize: "10px",
+                          color: "#e74c3c",
+                          marginTop: "2px",
+                        }}
+                      >
                         Invalid Date
                       </div>
                     )}
@@ -616,7 +983,16 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({
                         value={ancestor.death?.country || ""}
                         onChange={(country) => {
                           const existing = ancestor.death;
-                          handleCellChange(ancestor.id, "death", country || existing?.date ? { ...existing, country } : undefined);
+                          // Keep the death object if there's a country OR a date
+                          if (country || existing?.date) {
+                            handleCellChange(
+                              ancestor.id,
+                              "death",
+                              { ...existing, country: country || undefined }
+                            );
+                          } else {
+                            handleCellChange(ancestor.id, "death", undefined);
+                          }
                         }}
                         placeholder="Country"
                         inputStyle={{
@@ -637,7 +1013,11 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({
         </div>
 
         <div className="form-actions" style={{ marginTop: "20px" }}>
-          <button type="button" className="btn btn-primary" onClick={handleSave}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={handleSave}
+          >
             Save All Changes
           </button>
           <button type="button" className="btn btn-secondary" onClick={onClose}>

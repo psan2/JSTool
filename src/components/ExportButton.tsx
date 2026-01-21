@@ -53,7 +53,7 @@ const ExportButton: React.FC<ExportButtonProps> = ({
             paddingRight: "15px"
           }}
         >
-          Export Data
+          Quick Export
         </button>
         <button
           className="btn btn-secondary"
@@ -105,7 +105,7 @@ const ExportButton: React.FC<ExportButtonProps> = ({
             onMouseEnter={(e) => (e.currentTarget.style.background = "#f8f9fa")}
             onMouseLeave={(e) => (e.currentTarget.style.background = "none")}
           >
-            📋 Copy URL
+            Shareable URL (default)
           </button>
           <button
             onClick={() => {
@@ -125,7 +125,7 @@ const ExportButton: React.FC<ExportButtonProps> = ({
             onMouseEnter={(e) => (e.currentTarget.style.background = "#f8f9fa")}
             onMouseLeave={(e) => (e.currentTarget.style.background = "none")}
           >
-            📄 Copy Base64
+            Shareable Data String (Base64)
           </button>
           <button
             onClick={() => {
@@ -146,7 +146,7 @@ const ExportButton: React.FC<ExportButtonProps> = ({
             onMouseEnter={(e) => (e.currentTarget.style.background = "#f8f9fa")}
             onMouseLeave={(e) => (e.currentTarget.style.background = "none")}
           >
-            📦 Copy JSON
+            JSON
           </button>
         </div>
       )}

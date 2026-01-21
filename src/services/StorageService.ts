@@ -50,22 +50,22 @@ export class StorageService {
     };
   }
 
-  // Export data as JSON string (sanitized for privacy)
-  static exportData(data: FamilyHistoryData): string {
-    const sanitizedData = sanitizeDataForExport(data);
+  // Export data as JSON string (sanitized for privacy by default)
+  static exportData(data: FamilyHistoryData, includeIdentifyingInfo: boolean = false): string {
+    const sanitizedData = sanitizeDataForExport(data, includeIdentifyingInfo);
     return JSON.stringify(sanitizedData, null, 2);
   }
 
-  // Export data as base64 encoded string (sanitized for privacy)
-  static exportAsBase64(data: FamilyHistoryData): string {
-    const sanitizedData = sanitizeDataForExport(data);
+  // Export data as base64 encoded string (sanitized for privacy by default)
+  static exportAsBase64(data: FamilyHistoryData, includeIdentifyingInfo: boolean = false): string {
+    const sanitizedData = sanitizeDataForExport(data, includeIdentifyingInfo);
     const jsonString = JSON.stringify(sanitizedData);
     return btoa(encodeURIComponent(jsonString));
   }
 
-  // Export data as shareable URL (sanitized for privacy)
-  static exportAsUrl(data: FamilyHistoryData): string {
-    const base64Data = this.exportAsBase64(data);
+  // Export data as shareable URL (sanitized for privacy by default)
+  static exportAsUrl(data: FamilyHistoryData, includeIdentifyingInfo: boolean = false): string {
+    const base64Data = this.exportAsBase64(data, includeIdentifyingInfo);
     const currentUrl = new URL(window.location.href);
     currentUrl.searchParams.set('data', base64Data);
     return currentUrl.toString();

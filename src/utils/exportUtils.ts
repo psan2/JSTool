@@ -59,8 +59,19 @@ export function sanitizeAncestorForExport(ancestor: Ancestor): Ancestor {
 
 /**
  * Creates a privacy-safe copy of family history data for export
+ * @param data - The family history data to export
+ * @param includeIdentifyingInfo - If true, keeps real names; if false, uses relationship names
  */
-export function sanitizeDataForExport(data: FamilyHistoryData): FamilyHistoryData {
+export function sanitizeDataForExport(
+  data: FamilyHistoryData,
+  includeIdentifyingInfo: boolean = false
+): FamilyHistoryData {
+  if (includeIdentifyingInfo) {
+    // Return data as-is with real names
+    return data;
+  }
+
+  // Return sanitized data with relationship names
   return {
     ...data,
     ancestors: data.ancestors.map(sanitizeAncestorForExport)

@@ -25,7 +25,40 @@
       "marriage": {
         "enabled": true,
         "automatic": false,
-        "residencyRequired": 2
+        "residencyRequired": 2,
+        "requiresLanguageTest": true,
+        "requiresApplication": true
+      },
+      "lossConditions": {
+        "dualCitizenshipAllowed": true
+      }
+    },
+    {
+      "effectiveFrom": { "year": 1983, "month": 4, "day": 27 },
+      "effectiveTo": { "year": 1992, "month": 8, "day": 15 },
+      "jusSoli": {
+        "enabled": false
+      },
+      "jusSanguinis": {
+        "enabled": true,
+        "parentRequirements": {
+          "minimumParents": 1,
+          "mustBeMarried": false,
+          "parentMustBeBornInCountry": false
+        },
+        "registrationRequired": {
+          "required": false
+        }
+      },
+      "naturalization": {
+        "enabled": true,
+        "residencyYears": 10
+      },
+      "marriage": {
+        "enabled": true,
+        "automatic": false,
+        "residencyRequired": 2,
+        "requiresApplication": true
       },
       "lossConditions": {
         "dualCitizenshipAllowed": true
@@ -33,7 +66,7 @@
     },
     {
       "effectiveFrom": { "year": 1948, "month": 1, "day": 1 },
-      "effectiveTo": { "year": 1992, "month": 8, "day": 15 },
+      "effectiveTo": { "year": 1983, "month": 4, "day": 26 },
       "jusSoli": {
         "enabled": false
       },
@@ -58,7 +91,8 @@
       },
       "lossConditions": {
         "dualCitizenshipAllowed": false,
-        "losesOnAcquisitionOfOther": true
+        "losesOnAcquisitionOfOther": true,
+        "exemptAcquisitionMethods": ["birth_jus_soli", "birth_jus_sanguinis"]
       }
     },
     {
@@ -87,7 +121,38 @@
       },
       "lossConditions": {
         "dualCitizenshipAllowed": false,
-        "losesOnAcquisitionOfOther": true
+        "losesOnAcquisitionOfOther": true,
+        "exemptAcquisitionMethods": ["birth_jus_soli", "birth_jus_sanguinis"]
+      }
+    },
+    {
+      "effectiveFrom": { "year": 1861, "month": 3, "day": 17 },
+      "effectiveTo": { "year": 1911, "month": 12, "day": 31 },
+      "jusSoli": {
+        "enabled": true
+      },
+      "jusSanguinis": {
+        "enabled": true,
+        "parentRequirements": {
+          "minimumParents": 1,
+          "fatherOnly": true,
+          "mustBeMarried": true
+        },
+        "registrationRequired": {
+          "required": false
+        }
+      },
+      "naturalization": {
+        "enabled": true
+      },
+      "marriage": {
+        "enabled": true,
+        "automatic": true
+      },
+      "lossConditions": {
+        "dualCitizenshipAllowed": false,
+        "losesOnAcquisitionOfOther": true,
+        "exemptAcquisitionMethods": ["birth_jus_soli", "birth_jus_sanguinis"]
       }
     }
   ]

@@ -1,0 +1,178 @@
+{
+  "country": "United States",
+  "rules": [
+    {
+      "effectiveFrom": { "year": 1952, "month": 12, "day": 24 },
+      "effectiveTo": null,
+      "jusSoli": {
+        "enabled": true,
+        "exceptions": ["diplomatic_parents"]
+      },
+      "jusSanguinis": {
+        "enabled": true,
+        "parentRequirements": {
+          "minimumParents": 1,
+          "mustBeMarried": false,
+          "parentMustBeBornInCountry": false
+        },
+        "registrationRequired": {
+          "required": false
+        }
+      },
+      "naturalization": {
+        "enabled": true,
+        "residencyYears": 5
+      },
+      "marriage": {
+        "enabled": false
+      },
+      "lossConditions": {
+        "dualCitizenshipAllowed": true
+      },
+      "derivativeNaturalization": {
+        "spouseAutomatic": false,
+        "childrenAutomatic": true,
+        "childrenMaxAge": 18
+      }
+    },
+    {
+      "effectiveFrom": { "year": 1922, "month": 9, "day": 22 },
+      "effectiveTo": { "year": 1952, "month": 12, "day": 23 },
+      "jusSoli": {
+        "enabled": true,
+        "exceptions": ["diplomatic_parents"]
+      },
+      "jusSanguinis": {
+        "enabled": true,
+        "parentRequirements": {
+          "minimumParents": 1,
+          "fatherOnly": true,
+          "mustBeMarried": true
+        },
+        "registrationRequired": {
+          "required": false
+        }
+      },
+      "naturalization": {
+        "enabled": true,
+        "residencyYears": 5
+      },
+      "marriage": {
+        "enabled": false
+      },
+      "lossConditions": {
+        "dualCitizenshipAllowed": true
+      },
+      "derivativeNaturalization": {
+        "spouseAutomatic": false,
+        "childrenAutomatic": true,
+        "childrenMaxAge": 21
+      }
+    },
+    {
+      "effectiveFrom": { "year": 1907, "month": 3, "day": 2 },
+      "effectiveTo": { "year": 1922, "month": 9, "day": 21 },
+      "jusSoli": {
+        "enabled": true,
+        "exceptions": ["diplomatic_parents"]
+      },
+      "jusSanguinis": {
+        "enabled": true,
+        "parentRequirements": {
+          "minimumParents": 1,
+          "fatherOnly": true,
+          "mustBeMarried": true
+        },
+        "registrationRequired": {
+          "required": false
+        }
+      },
+      "naturalization": {
+        "enabled": true,
+        "residencyYears": 5
+      },
+      "marriage": {
+        "enabled": false
+      },
+      "lossConditions": {
+        "dualCitizenshipAllowed": true
+      },
+      "derivativeNaturalization": {
+        "spouseAutomatic": true,
+        "spouseGenderRestriction": "female",
+        "childrenAutomatic": true,
+        "childrenMaxAge": 21
+      }
+    },
+    {
+      "effectiveFrom": { "year": 1855, "month": 2, "day": 10 },
+      "effectiveTo": { "year": 1907, "month": 3, "day": 1 },
+      "jusSoli": {
+        "enabled": true,
+        "exceptions": ["diplomatic_parents"]
+      },
+      "jusSanguinis": {
+        "enabled": true,
+        "parentRequirements": {
+          "minimumParents": 1,
+          "fatherOnly": true,
+          "mustBeMarried": true
+        },
+        "registrationRequired": {
+          "required": false
+        }
+      },
+      "naturalization": {
+        "enabled": true,
+        "residencyYears": 5
+      },
+      "marriage": {
+        "enabled": true,
+        "automatic": true
+      },
+      "lossConditions": {
+        "dualCitizenshipAllowed": true
+      },
+      "derivativeNaturalization": {
+        "spouseAutomatic": true,
+        "spouseGenderRestriction": "female",
+        "childrenAutomatic": true,
+        "childrenMaxAge": 21
+      }
+    },
+    {
+      "effectiveFrom": { "year": 1790, "month": 3, "day": 26 },
+      "effectiveTo": { "year": 1855, "month": 2, "day": 9 },
+      "jusSoli": {
+        "enabled": true,
+        "exceptions": ["diplomatic_parents"]
+      },
+      "jusSanguinis": {
+        "enabled": true,
+        "parentRequirements": {
+          "minimumParents": 1,
+          "fatherOnly": true,
+          "mustBeMarried": true
+        },
+        "registrationRequired": {
+          "required": false
+        }
+      },
+      "naturalization": {
+        "enabled": true,
+        "residencyYears": 5
+      },
+      "marriage": {
+        "enabled": false
+      },
+      "lossConditions": {
+        "dualCitizenshipAllowed": true
+      },
+      "derivativeNaturalization": {
+        "spouseAutomatic": false,
+        "childrenAutomatic": true,
+        "childrenMaxAge": 21
+      }
+    }
+  ]
+}

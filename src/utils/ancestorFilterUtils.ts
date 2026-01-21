@@ -61,9 +61,8 @@ export function getEligibleParents(
     // Exclude selected children (can't be both parent and child)
     if (selectedChildrenIds.includes(potentialParent.id)) return false;
 
-    // Generation-based filtering: parents should be from higher generation
-    // Allow same generation for flexibility, but not lower
-    if (potentialParent.generation < currentGeneration) return false;
+    // Generation-based filtering: parents must be from higher generation (not same or lower)
+    if (potentialParent.generation <= currentGeneration) return false;
 
     // Prevent circular relationships: can't select someone who is already a descendant
     if (currentPerson && isDescendantOf(potentialParent, currentPerson, allAncestors)) {

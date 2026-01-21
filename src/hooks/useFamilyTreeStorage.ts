@@ -227,16 +227,16 @@ export const useFamilyTreeStorage = () => {
     }
   };
 
-  const exportData = (): string => {
-    return StorageService.exportData(state.data);
+  const exportData = (includeIdentifyingInfo: boolean = false): string => {
+    return StorageService.exportData(state.data, includeIdentifyingInfo);
   };
 
-  const exportAsBase64 = (): string => {
-    return StorageService.exportAsBase64(state.data);
+  const exportAsBase64 = (includeIdentifyingInfo: boolean = false): string => {
+    return StorageService.exportAsBase64(state.data, includeIdentifyingInfo);
   };
 
-  const exportAsUrl = (): string => {
-    return StorageService.exportAsUrl(state.data);
+  const exportAsUrl = (includeIdentifyingInfo: boolean = false): string => {
+    return StorageService.exportAsUrl(state.data, includeIdentifyingInfo);
   };
 
   const getDataInfo = () => {

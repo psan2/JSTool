@@ -16,8 +16,10 @@ const CitizenshipDetails: React.FC<CitizenshipDetailsProps> = ({ result }) => {
     return null;
   }
 
-  const activeCitizenships = result.citizenships.filter((c) => c.isActive);
+  const citizenCitizenships = result.citizenships.filter((c) => c.isActive && c.status === "citizen");
+  const eligibleCitizenships = result.citizenships.filter((c) => c.isActive && c.status === "eligible");
   const inactiveCitizenships = result.citizenships.filter((c) => !c.isActive);
+  const activeCitizenships = [...citizenCitizenships, ...eligibleCitizenships];
 
   return (
     <div className="detail-group">
@@ -48,10 +50,10 @@ const CitizenshipDetails: React.FC<CitizenshipDetailsProps> = ({ result }) => {
 
       {isExpanded && (
         <div style={{ marginTop: "8px" }}>
-          {/* Active Citizenships */}
-          {activeCitizenships.length > 0 && (
+          {/* Citizen Citizenships */}
+          {citizenCitizenships.length > 0 && (
             <div style={{ marginBottom: "12px" }}>
-              {activeCitizenships.map((citizenship) => (
+              {citizenCitizenships.map((citizenship) => (
                 <div
                   key={citizenship.id}
                   style={{
@@ -81,9 +83,10 @@ const CitizenshipDetails: React.FC<CitizenshipDetailsProps> = ({ result }) => {
                         backgroundColor: "#c8e6c9",
                         padding: "2px 6px",
                         borderRadius: "3px",
+                        fontWeight: "600",
                       }}
                     >
-                      Active
+                      CITIZEN
                     </span>
                   </div>
                   <div style={{ fontSize: "12px", color: "#555" }}>
@@ -91,6 +94,66 @@ const CitizenshipDetails: React.FC<CitizenshipDetailsProps> = ({ result }) => {
                       • Method: {formatAcquisitionMethod(citizenship.acquisitionMethod)}
                     </div>
                     <div>• Acquired: {formatDate(citizenship.acquisitionDate)}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Eligible Citizenships */}
+          {eligibleCitizenships.length > 0 && (
+            <div style={{ marginBottom: "12px" }}>
+              {eligibleCitizenships.map((citizenship) => (
+                <div
+                  key={citizenship.id}
+                  style={{
+                    padding: "8px",
+                    marginBottom: "8px",
+                    backgroundColor: "#fff3e0",
+                    borderRadius: "4px",
+                    border: "1px solid #ff9800",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      marginBottom: "4px",
+                    }}
+                  >
+                    <span style={{ fontSize: "20px" }}>
+                      {getCountryFlag(citizenship.country)}
+                    </span>
+                    <strong>{citizenship.country}</strong>
+                    <span
+                      style={{
+                        fontSize: "11px",
+                        color: "#e65100",
+                        backgroundColor: "#ffcc80",
+                        padding: "2px 6px",
+                        borderRadius: "3px",
+                        fontWeight: "600",
+                      }}
+                    >
+                      ELIGIBLE
+                    </span>
+                  </div>
+                  <div style={{ fontSize: "12px", color: "#555" }}>
+                    <div>
+                      • Method: {formatAcquisitionMethod(citizenship.acquisitionMethod)}
+                    </div>
+                    <div>• Eligible from: {formatDate(citizenship.acquisitionDate)}</div>
+                    {citizenship.eligibilityRequirements && citizenship.eligibilityRequirements.length > 0 && (
+                      <div style={{ marginTop: "6px", paddingTop: "6px", borderTop: "1px solid #ffcc80" }}>
+                        <div style={{ fontWeight: "600", marginBottom: "2px" }}>Requirements:</div>
+                        {citizenship.eligibilityRequirements.map((req, idx) => (
+                          <div key={idx}>
+                            • {req.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())}
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}

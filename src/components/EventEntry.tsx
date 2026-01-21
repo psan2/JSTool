@@ -177,7 +177,18 @@ const EventEntry: React.FC<EventEntryProps> = ({
           >
             <option value="">Select partner (optional)</option>
             {availablePartners
-              .filter(partner => partner.id !== currentAncestorId)
+              .filter(partner => {
+                // Exclude self
+                if (partner.id === currentAncestorId) return false;
+
+                // Only show partners from the same generation
+                const currentAncestor = availablePartners.find(a => a.id === currentAncestorId);
+                if (currentAncestor && partner.generation !== currentAncestor.generation) {
+                  return false;
+                }
+
+                return true;
+              })
               .map(partner => {
                 const displayName = partner.firstName || partner.lastName
                   ? `${partner.firstName || ''} ${partner.lastName || ''}`.trim()

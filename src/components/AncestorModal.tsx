@@ -28,6 +28,7 @@ const AncestorModal: React.FC<AncestorModalProps> = ({
 }) => {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [sex, setSex] = useState<'male' | 'female' | 'other' | ''>('');
   const [selectedParentIds, setSelectedParentIds] = useState<string[]>([]);
 
   // Birth info
@@ -55,6 +56,7 @@ const AncestorModal: React.FC<AncestorModalProps> = ({
     if (ancestor) {
       setFirstName(ancestor.firstName || "");
       setLastName(ancestor.lastName || "");
+      setSex(ancestor.sex || '');
       setSelectedParentIds(ancestor.parentIds || []);
 
       // Birth info
@@ -86,6 +88,7 @@ const AncestorModal: React.FC<AncestorModalProps> = ({
       // Reset form for new ancestor
       setFirstName("");
       setLastName("");
+      setSex('');
       setSelectedParentIds([]);
       setBirthYear("");
       setBirthMonth("");
@@ -110,6 +113,7 @@ const AncestorModal: React.FC<AncestorModalProps> = ({
     const ancestorData: Omit<Ancestor, "id" | "createdAt" | "updatedAt"> = {
       firstName: firstName.trim() || undefined,
       lastName: lastName.trim() || undefined,
+      sex: sex || undefined,
       parentIds: selectedParentIds.length > 0 ? selectedParentIds : undefined,
       generation: ancestor?.generation ?? 0, // Preserve existing generation or default to 0
       birth: createLocationEvent(birthYear, birthMonth, birthDay, birthCountry),
@@ -232,6 +236,27 @@ const AncestorModal: React.FC<AncestorModalProps> = ({
             onChange={(e) => setLastName(e.target.value)}
             placeholder="Enter last name"
           />
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="sex">Sex (optional, but recommended for citizenship):</label>
+          <select
+            id="sex"
+            value={sex}
+            onChange={(e) => setSex(e.target.value as 'male' | 'female' | 'other' | '')}
+            style={{
+              width: '100%',
+              padding: '8px 12px',
+              border: '1px solid #ddd',
+              borderRadius: '4px',
+              fontSize: '14px'
+            }}
+          >
+            <option value="">Not specified</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="other">Other</option>
+          </select>
         </div>
 
         <fieldset className="fieldset">

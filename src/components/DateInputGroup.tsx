@@ -18,6 +18,13 @@ const DateInputGroup: React.FC<DateInputGroupProps> = ({
   onMonthChange,
   onDayChange,
 }) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    // Allow Tab key to work normally
+    if (e.key === 'Tab') {
+      return; // Let default behavior happen
+    }
+  };
+
   return (
     <div className="date-input-group">
       <label>Year:</label>
@@ -27,6 +34,7 @@ const DateInputGroup: React.FC<DateInputGroupProps> = ({
         onChange={(e) =>
           onYearChange(validateDateField("year", e.target.value, year))
         }
+        onKeyDown={handleKeyDown}
         min="1800"
         max="2024"
         placeholder="YYYY"
@@ -39,6 +47,7 @@ const DateInputGroup: React.FC<DateInputGroupProps> = ({
         onChange={(e) =>
           onMonthChange(validateDateField("month", e.target.value, month))
         }
+        onKeyDown={handleKeyDown}
         min="1"
         max="12"
         placeholder="MM"
@@ -50,6 +59,7 @@ const DateInputGroup: React.FC<DateInputGroupProps> = ({
         onChange={(e) =>
           onDayChange(validateDateField("day", e.target.value, day))
         }
+        onKeyDown={handleKeyDown}
         min="1"
         max="31"
         placeholder="DD"
